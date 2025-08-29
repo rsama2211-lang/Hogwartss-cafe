@@ -1,0 +1,108 @@
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let keys = {};
+let inCafe = false, inForest = false;
+
+// Characters
+let player = { x: 100, y: 200, size: 20, color: "pink", hp: 100 };
+let wyatt = { x: 250, y: 200, size: 20, color: "brown" };
+let npc1 = { x: 400, y: 250, size: 20, color: "blue", name: "Simpson NPC" };
+let npc2 = { x: 500, y: 100, size: 20, color: "green", name: "Friend NPC" };
+let enemy = { x: 600, y: 350, size: 20, color: "red", hp: 50, alive: true };
+
+// Movement
+document.addEventListener("keydown", e => { keys[e.key] = true; });
+document.addEventListener("keyup", e => { keys[e.key] = false; });
+
+function movePlayer() {
+  if (keys["ArrowUp"] || keys["w"]) player.y -= 2;
+  if (keys["ArrowDown"] || keys["s"]) player.y += 2;
+  if (keys["ArrowLeft"] || keys["a"]) player.x -= 2;
+  if (keys["ArrowRight"] || keys["d"]) player.x += 2;
+}
+
+// Click to interact
+canvas.addEventListener("click", () => {
+  if (near(player, wyatt)) showDialogue("Wyatt: 'Hey love, let’s explore later.'");
+  if (near(player, npc1)) showDialogue("Simpson NPC: 'Mmm… donuts!'");
+  if (near(player, npc2)) showDialogue("Friend NPC: 'How you doin’?'");
+  if (player.x > 750) inCafe = true;
+  if (player.y < 20) inForest = true;
+});
+
+// Dialogue
+function showDialogue(text) {
+  document.getElementById("dialogueBox").classList.remove("hidden");
+  document.getElementById("dialogueText").innerText = text;
+}
+function closeDialogue() {
+  document.getElementById("dialogueBox").classList.add("hidden");
+}
+
+// Helper
+function near(a, b) {
+  return Math.abs(a.x - b.x) < 25 && Math.abs(a.y - b.y) < 25;
+}
+
+// Farming demo
+let crop = { x: 200, y: 350, size: 20, grown: false };
+canvas.addEventListener("dblclick", () => {
+  if (near(player, crop)) {
+    crop.grown = !crop.grown;
+    showDialogue(crop.grown ? "You harvested a plant!" : "You planted a seed.");
+  }
+});
+
+// Combat demo
+function fightEnemy() {
+  if (near(player, enemy) && enemy.alive) {
+    enemy.hp -= 10;
+    showDialogue("You hit the enemy! HP: " + enemy.hp);
+    if (enemy.hp <= 0) {
+      enemy.alive = false;
+      showDialogue("Enemy defeated!");
+    }
+  }
+}
+document.addEventListener("keydown", e => {
+  if (e.key === " ") fightEnemy();
+});
+
+// Day/night
+let time = 0;
+function drawBackground() {
+  time += 0.002;
+  let brightness = Math.sin(time) * 0.5 + 0.5;
+  ctx.fillStyle = `rgba(20,20,40,1)`;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = `rgba(255,255,200,${brightness})`;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+
+// Draw
+function drawChar(c) {
+  if (!c.alive) return;
+  ctx.fillStyle = c.color;
+  ctx.fillRect(c.x, c.y, c.size, c.size);
+}
+
+function gameLoop() {
+  drawBackground();
+  movePlayer();
+  drawChar(player);
+  drawChar(wyatt);
+  drawChar(npc1);
+  drawChar(npc2);
+  if (crop.grown) {
+    ctx.fillStyle = "lime";
+    ctx.fillRect(crop.x, crop.y, crop.size, crop.size);
+  } else {
+    ctx.fillStyle = "saddlebrown";
+    ctx.fillRect(crop.x, crop.y, crop.size, crop.size);
+  }
+  if (inForest) drawChar(enemy);
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();

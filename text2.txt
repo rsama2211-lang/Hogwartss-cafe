@@ -1,0 +1,27 @@
+body {
+  margin: 0;
+  background: #111;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+#gameCanvas {
+  border: 3px solid #fff;
+  background: #333;
+}
+#dialogueBox {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.85);
+  color: #fff;
+  padding: 12px;
+  border-radius: 6px;
+  width: 80%;
+  max-width: 420px;
+  text-align: center;
+  font-family: monospace;
+}
+.hidden { display: none; }
